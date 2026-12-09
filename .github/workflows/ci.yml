@@ -1,0 +1,31 @@
+name: automation-qa-poc
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    name: run scripted scenario tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run all *.test.js scenario files
+        run: |
+          set -e
+          shopt -s nullglob
+          files=(*.test.js)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no test files found"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "::group::$f"
+            node "$f"
+            echo "::endgroup::"
+          done
