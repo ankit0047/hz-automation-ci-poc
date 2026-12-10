@@ -16,13 +16,11 @@ function missionReward(baseReward, missionDurationSeconds, elapsedSeconds) {
   if (elapsedSeconds < missionDurationSeconds) {
     return 0;
   }
-  // BUG: scales the reward down based on how long the app was backgrounded
-  // past completion, instead of just paying the full reward once complete.
-  // This is the kind of silent, no-crash timing bug the real proposal's
-  // §3 finding #1 worries about.
-  const overrun = elapsedSeconds - missionDurationSeconds;
-  const penalty = Math.min(overrun / missionDurationSeconds, 1);
-  return Math.round(baseReward * (1 - penalty));
+  // Fix for HZ-1234: once a mission completes, the full reward is granted
+  // regardless of how long the client took to resume and claim it -- the
+  // server is the source of truth for completion, not for how "late" the
+  // client happened to check in.
+  return baseReward;
 }
 
 module.exports = { missionReward };
